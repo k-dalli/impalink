@@ -76,7 +76,7 @@ runs:
   using: composite
   steps:
     - id: analyse
-      uses: docker://ghcr.io/k-dalli/impalink:1
+      uses: docker://ghcr.io/k-dalli/impalink@sha256:713cfd0a5c15e441f26eeecc8233d6cbfe3b4f3b4ae0616babbb170293708c7d
       env:
         IMPALINK_PROGRAMMES: ${{ inputs.programs || inputs.programmes }}
         IMPALINK_BLOQUER_SI: ${{ inputs.fail-on || inputs.bloquer-si }}
@@ -101,7 +101,7 @@ runs:
     - name: Link the report to the comment
       if: always() && steps.rapport.outputs.artifact-url != ''
       continue-on-error: true
-      uses: docker://ghcr.io/k-dalli/impalink:1
+      uses: docker://ghcr.io/k-dalli/impalink@sha256:713cfd0a5c15e441f26eeecc8233d6cbfe3b4f3b4ae0616babbb170293708c7d
       env:
         IMPALINK_LIEN_RAPPORT: ${{ steps.rapport.outputs.artifact-url }}
         IMPALINK_COMMENTER: ${{ inputs.comment || inputs.commenter }}
