@@ -13,7 +13,7 @@ inputs:
     description: "Programs to analyze: patterns separated by commas or line breaks. Files included with %include are followed. Default: **/*.sas"
     default: ""
   fail-on:
-    description: "Fail the step if an affected item reaches this level: critical, moderate or never (default)."
+    description: "Fail the step if an affected item reaches this level, or if the impact of part of the change is not evaluated: critical, moderate or never (default)."
     default: ""
   comment:
     description: "Publish the pull request comment: true (default) or false. The run summary is always written."
@@ -45,7 +45,7 @@ inputs:
     description: "Motifs des programmes à analyser, séparés par des virgules ou des retours à la ligne. Les fichiers inclus par %include suivent."
     default: "**/*.sas"
   bloquer-si:
-    description: "Faire échouer l'étape si un élément touché atteint ce niveau : critique, modere ou jamais."
+    description: "Faire échouer l'étape si un élément touché atteint ce niveau, ou si l'impact d'une partie du changement n'est pas évalué : critique, modere ou jamais."
     default: "jamais"
   commenter:
     description: "Publier le commentaire sur la pull request (true ou false). Le résumé est toujours écrit."

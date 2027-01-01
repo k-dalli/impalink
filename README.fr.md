@@ -27,8 +27,11 @@ Impalink signale aussi les sorties qui ne sont plus produites, les fichiers modi
 n'a pas analysés, la couverture du dépôt en pourcentage et les points à vérifier.
 
 Quand une macro commune ou un fichier de réglages change, beaucoup de programmes peuvent être
-touchés. Le commentaire le dit alors et regroupe les tables temporaires par programme ; le rapport liste
-toujours chaque table.
+touchés. Le commentaire le dit alors et regroupe les tables temporaires par programme. Au-delà de cinq
+sorties critiques, il en nomme cinq et replie les autres. Le rapport liste toujours chaque table.
+
+Quand aucun code SAS ne change, par exemple si seul un commentaire du code est modifié, un court
+commentaire le dit.
 
 ## Le rapport et le graphe
 
@@ -59,6 +62,9 @@ on:
 permissions:
   contents: read
   pull-requests: write
+concurrency:   # un nouvel envoi annule l'analyse de l'ancien code
+  group: impalink-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   impact:
     runs-on: ubuntu-latest
@@ -83,7 +89,7 @@ Votre dépôt a plus de 25 programmes SAS ? [Demandez une clé d'essai gratuite]
 |---|---|---|
 | `language` | `en` | `fr` : commentaire, rapport et messages en français. `langue` fonctionne aussi |
 | `programmes` | `**/*.sas` | Motifs à analyser, séparés par des virgules. Les fichiers inclus par `%include` suivent |
-| `bloquer-si` | `jamais` | `critique` ou `modere` : l'étape échoue si ce niveau est touché |
+| `bloquer-si` | `jamais` | `critique` ou `modere` : l'étape échoue si ce niveau est touché, ou si l'impact d'une partie du changement n'est pas évalué (voir plus bas) |
 | `commenter` | `true` | `false` : résumé de l'exécution seulement |
 | `rapport` | `true` | `false` : ne pas joindre le rapport HTML |
 | `licence` | vide | Clé de licence (secret `IMPALINK_LICENCE`), nécessaire au-delà de 25 programmes |
@@ -95,6 +101,10 @@ Votre dépôt a plus de 25 programmes SAS ? [Demandez une clé d'essai gratuite]
 Pour que le blocage empêche la fusion, rendez la vérification obligatoire dans la
 protection de la branche. Dans ce cas, **retirez la ligne `paths`** du workflow : sinon une
 pull request sans fichier SAS attend indéfiniment une vérification qui ne se lance pas.
+
+Avec `bloquer-si`, la vérification échoue aussi quand Impalink ne peut pas dire l'impact d'un fichier
+modifié : changement sans table reconnue, programme qu'il n'a pas pu lire, ou fichier SAS exclu par
+votre réglage `programmes`. Le message nomme les endroits à relire.
 
 ## Avant de coder : décrivez le changement
 
@@ -151,7 +161,8 @@ dans une issue (`ia: demande`), ou faire les trois (`ia: tout`).
 
 - `resume` envoie des noms de tables, de colonnes et de fichiers, et des numéros de ligne.
 - `couverture` envoie aussi une trentaine de lignes de code par point, et quelques lignes d'autres
-  programmes qui citent le même nom.
+  programmes qui citent le même nom. Les valeurs qui ressemblent à des mots de passe, des clés ou des
+  jetons sont d'abord cachées ; certaines peuvent échapper.
 - `demande` envoie le texte de l'issue et de ses documents, les noms de vos tables, colonnes et
   fichiers, et les liens entre eux. Aucune ligne de code ne part.
 

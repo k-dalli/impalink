@@ -27,7 +27,10 @@ Impalink also points out the outputs that are no longer produced, the changed fi
 not analyze, the repository coverage as a percentage and the points to check.
 
 When a shared macro or a settings file changes, many programs may be affected. The comment then
-says so and groups the temporary tables by program; the report still lists every table.
+says so and groups the temporary tables by program. Above five critical outputs, it names five and
+folds the others. The report always lists every table.
+
+When no SAS code changes, for example if only a code comment was edited, a short comment says so.
 
 ## The report and the graph
 
@@ -57,6 +60,9 @@ on:
 permissions:
   contents: read
   pull-requests: write
+concurrency:   # a new push cancels the run on the older code
+  group: impalink-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   impact:
     runs-on: ubuntu-latest
@@ -80,7 +86,7 @@ Does your repository have more than 25 SAS programs? [Request a free trial key](
 |---|---|---|
 | `language` | `en` | `fr`: comment, report and logs in French |
 | `programs` | `**/*.sas` | Patterns to analyze, separated by commas. Files included with `%include` are followed |
-| `fail-on` | `never` | `critical` or `moderate`: the step fails if this level is affected |
+| `fail-on` | `never` | `critical` or `moderate`: the step fails if this level is affected, or if the impact of part of the change is not evaluated (see below) |
 | `comment` | `true` | `false`: run summary only |
 | `report` | `true` | `false`: do not attach the HTML report |
 | `license` | empty | License key (secret `IMPALINK_LICENSE`), needed above 25 programs |
@@ -95,6 +101,10 @@ If both are set, the English one is used.
 To make the check block a merge, require it in the branch protection rules. In that case,
 **remove the `paths` line** from the workflow: otherwise a pull request with no SAS file
 waits forever for a check that never starts.
+
+With `fail-on`, the check also fails when Impalink cannot tell the impact of a changed file: a change
+with no recognized table, a program it could not read, or a SAS file left out by your `programs`
+setting. The message names the places to review.
 
 ## Before coding: describe the change
 
@@ -150,7 +160,8 @@ an explanation for the points to check (`ai: coverage`), understand a change des
 
 - `summary` sends names of tables, columns and files, and line numbers.
 - `coverage` also sends about thirty lines of code per point, and a few lines from other
-  programs that mention the same name.
+  programs that mention the same name. Values that look like passwords, keys or tokens are masked
+  first; some may be missed.
 - `request` sends the text of the issue and of its documents, the names of your tables, columns and
   files, and the links between them. No line of code is sent.
 
