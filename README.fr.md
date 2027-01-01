@@ -48,7 +48,8 @@ pour Excel (CSV). C'est un seul fichier, lisible hors ligne, gardé avec l'exéc
 (section « Artifacts »). Il contient des noms de tables, de colonnes, de macros et de fichiers, et des
 numéros de ligne, jamais votre code. Toute personne qui a accès en lecture au dépôt peut
 l'ouvrir. GitHub l'efface après le délai réglé dans votre dépôt.
-[Voir un exemple](https://impalink.com/exemple-rapport).
+[Voir un exemple](https://impalink.com/exemple-rapport), ou les commentaires (en anglais) sur de
+[vraies pull requests, avec des programmes inventés](https://github.com/k-dalli/impalink-demo/pulls).
 
 ## Installer
 
@@ -83,7 +84,17 @@ La pull request qui ajoute ce fichier montre déjà un résultat : ce qu'Impalin
 votre dépôt, la couverture et les tables à changer avec le plus de soin.
 
 Votre dépôt a plus de 25 programmes SAS ? [Demandez une clé d'essai gratuite](https://licences.impalink.com/essai) :
-30 jours, tout le dépôt, sans carte. Placez-la dans le secret `IMPALINK_LICENCE`.
+30 jours, tout le dépôt, sans carte. Placez-la dans le secret `IMPALINK_LICENCE`. Les 30 jours commencent
+quand vous demandez la clé, et chaque organisation ou compte GitHub a droit à un seul essai : si votre
+entreprise doit d'abord approuver l'Action, demandez la clé après.
+
+Pour ranger la clé :
+
+1. Sur GitHub, ouvrez la page de votre organisation, puis **Settings**, **Secrets and variables**, **Actions**.
+2. Ajoutez un secret nommé `IMPALINK_LICENCE`, collez-y la clé et donnez-y accès aux dépôts qui contiennent
+   du SAS. Avec l'offre gratuite de GitHub, un dépôt privé ne peut pas utiliser un secret d'organisation :
+   ajoutez alors le même secret dans les réglages de chaque dépôt.
+3. Ouvrez une pull request, ou relancez la dernière analyse dans l'onglet **Actions**.
 
 | Réglage | Défaut | Rôle |
 |---|---|---|
@@ -105,6 +116,15 @@ pull request sans fichier SAS attend indéfiniment une vérification qui ne se l
 Avec `bloquer-si`, la vérification échoue aussi quand Impalink ne peut pas dire l'impact d'un fichier
 modifié : changement sans table reconnue, programme qu'il n'a pas pu lire, ou fichier SAS exclu par
 votre réglage `programmes`. Le message nomme les endroits à relire.
+
+### Si votre entreprise limite les Actions
+
+- **Autorisation.** Un administrateur doit parfois autoriser `k-dalli/impalink` dans les réglages Actions de
+  l'organisation.
+- **Versions figées.** Si vos règles exigent une empreinte complète (SHA), remplacez `@v1` par celle de la
+  version choisie, affichée sur sa [page de version](https://github.com/k-dalli/impalink/releases), et faites de
+  même pour `actions/checkout`. Chaque version garde sa propre image du moteur : ce que vous avez approuvé ne
+  change pas.
 
 ## Avant de coder : décrivez le changement
 
@@ -187,7 +207,7 @@ critique.
 | | Prix |
 |---|---|
 | Dépôt de 25 programmes SAS ou moins | Gratuit |
-| Essai de 30 jours, tout le dépôt, une fois par organisation GitHub | Gratuit, sans carte |
+| Essai de 30 jours, tout le dépôt, une fois par organisation ou compte GitHub | Gratuit, sans carte |
 | Jusqu'à 500 programmes, licence par organisation GitHub | 390 $ US par an, plus les taxes applicables |
 | Plus de 500 programmes | Écrire à licences@impalink.com |
 
@@ -202,6 +222,12 @@ d'analyse partielle. Si `bloquer-si` est actif, la vérification échoue.
 **[Acheter une licence](https://licences.impalink.com/acheter)**. La clé arrive par courriel ;
 remboursement complet pendant 14 jours. Voir les [conditions](https://licences.impalink.com/conditions)
 et la [confidentialité](https://licences.impalink.com/confidentialite).
+
+## Essayé sur du vrai code SAS
+
+Impalink a été lancé sur des dépôts SAS publics d'instituts de statistique et d'organismes de santé et de
+logement, dans plusieurs pays. Ce ne sont pas des clients. Chaque rapport donne la couverture de votre
+propre code, en pourcentage.
 
 ## Limites
 
@@ -224,6 +250,8 @@ Impalink lit le SAS sans l'exécuter : **un lien peut manquer**.
 - **SAS Viya.** Impalink suit `PROC CASUTIL`, `PROC FEDSQL`, `PROC DS2` et les actions CAS courantes
   quand le nom des tables est écrit dans le code. Sinon, l'endroit est listé sous « Points à
   vérifier ». Les flux et les notebooks (`.flw`, `.sasnb`) ne sont pas lus.
+- **SAS Enterprise Guide.** Les projets (`.egp`) ne sont pas lus : enregistrez leurs programmes en fichiers
+  `.sas` dans le dépôt.
 - Un changement sans table reconnue est listé sous « Points à vérifier ».
 - **Demandes écrites dans une issue.** L'IA voit les noms, pas le code : un nom comme `TX_A` ne lui dit
   pas « TVA ». Une valeur écrite dans un `%let` n'est pas un élément qu'Impalink peut désigner. Les

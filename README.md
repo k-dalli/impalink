@@ -46,7 +46,8 @@ You can download the report, print it or save it as a PDF, and export the list f
 section). It contains names of tables, columns, macros and files, and line numbers, never
 your code. Anyone with read access to the repository can open it. GitHub deletes it after
 the period set in your repository.
-[See an example](https://impalink.com/sample-report).
+[See an example](https://impalink.com/sample-report), or see the comments on
+[real pull requests, with made-up programs](https://github.com/k-dalli/impalink-demo/pulls).
 
 ## Install
 
@@ -80,7 +81,17 @@ The pull request that adds this file already shows a result: what Impalink read 
 whole repository, the coverage and the tables to change with the most care.
 
 Does your repository have more than 25 SAS programs? [Request a free trial key](https://licences.impalink.com/trial):
-30 days, the whole repository, no card. Put it in the secret `IMPALINK_LICENSE`.
+30 days, the whole repository, no card. Put it in the secret `IMPALINK_LICENSE`. The 30 days start when
+you request the key, and each GitHub organization or account has one trial: if your company must approve
+the Action first, request the key after that.
+
+To store the key:
+
+1. On GitHub, open the page of your organization, then **Settings**, **Secrets and variables**, **Actions**.
+2. Add a secret named `IMPALINK_LICENSE`, paste the key and give access to the repositories that contain
+   SAS. With GitHub's free plan, a private repository cannot use an organization secret: add the same
+   secret in the settings of each repository instead.
+3. Open a pull request, or run the last analysis again from the **Actions** tab.
 
 | Setting | Default | Purpose |
 |---|---|---|
@@ -105,6 +116,13 @@ waits forever for a check that never starts.
 With `fail-on`, the check also fails when Impalink cannot tell the impact of a changed file: a change
 with no recognized table, a program it could not read, or a SAS file left out by your `programs`
 setting. The message names the places to review.
+
+### If your company restricts Actions
+
+- **Approval.** An administrator may have to allow `k-dalli/impalink` in the organization's Actions settings.
+- **Pinned versions.** If your rules require a full commit SHA, replace `@v1` with the SHA of the version
+  you chose, shown on its [release page](https://github.com/k-dalli/impalink/releases), and do the same for
+  `actions/checkout`. Each version keeps its own engine image, so what you approved does not change.
 
 ## Before coding: describe the change
 
@@ -186,7 +204,7 @@ critical.
 | | Price |
 |---|---|
 | Repository with 25 SAS programs or fewer | Free |
-| 30-day trial, whole repository, once per GitHub organization | Free, no card |
+| 30-day trial, whole repository, once per GitHub organization or account | Free, no card |
 | Up to 500 programs, license per GitHub organization | US$390 per year, plus applicable taxes |
 | More than 500 programs | Write to licences@impalink.com |
 
@@ -201,6 +219,12 @@ analysis. If `fail-on` is active, the check fails.
 **[Buy a license](https://licences.impalink.com/buy)**. The key arrives by email; full
 refund for 14 days. See the [terms](https://licences.impalink.com/terms) and the
 [privacy page](https://licences.impalink.com/privacy).
+
+## Tested on real SAS code
+
+Impalink has been run on public SAS repositories from statistics offices and from health and housing
+organizations, in several countries. They are not customers. Each report gives the coverage for your own
+code, as a percentage.
 
 ## Limits
 
@@ -222,6 +246,8 @@ Impalink reads SAS without running it: **a link may be missing**.
 - **SAS Viya.** Impalink follows `PROC CASUTIL`, `PROC FEDSQL`, `PROC DS2` and the common CAS
   actions when table names are written in the code. Otherwise, the place is listed under “Points to
   check”. Flows and notebooks (`.flw`, `.sasnb`) are not read.
+- **SAS Enterprise Guide.** Projects (`.egp`) are not read: save their programs as `.sas` files in the
+  repository.
 - A change with no recognized table is listed under “Points to check”.
 - **Requests written in an issue.** The AI sees names, not the code: a name such as `TX_A` does not
   tell it “VAT”. A value written in a `%let` is not an item Impalink can point to. Images, scanned
